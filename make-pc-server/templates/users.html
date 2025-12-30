@@ -1,0 +1,268 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>등록 사용자</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </head>
+  <body class="p-4">
+    <div class="container">
+      <nav class="navbar navbar-expand mb-3">
+        <div class="container-fluid p-0">
+          <a class="navbar-brand">관리자 패널</a>
+          <div class="navbar-nav">
+            <a class="nav-link" href="/admin/users">사용자 목록</a>
+            <a class="nav-link" href="/admin/logs">사용 로그</a>
+            <a class="nav-link" href="/admin/usage">사용 시간</a>
+            <a class="nav-link" href="/admin/usage_stats">통계</a>
+            <button class="nav-link btn btn-link text-decoration-none" data-bs-toggle="modal" data-bs-target="#adminCodeModal" style="border: none; background: none; color: inherit;">
+              관리자 코드 설정
+            </button>
+            <button class="nav-link btn btn-link text-decoration-none" data-bs-toggle="modal" data-bs-target="#adminAccountModal" style="border: none; background: none; color: inherit;">
+              관리자 계정 설정
+            </button>
+            <button class="nav-link btn btn-link text-decoration-none text-danger" data-bs-toggle="modal" data-bs-target="#clearDataModal" style="border: none; background: none;">
+              데이터 정리
+            </button>
+            <a class="nav-link" href="/admin/logout">로그아웃</a>
+          </div>
+        </div>
+      </nav>
+
+      {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+      
+      {% if success %}
+      <div class="alert alert-success">{{ success }}</div>
+      {% endif %}
+
+      <!-- 관리자 코드 설정 모달 -->
+      <div class="modal fade" id="adminCodeModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">관리자 코드 설정</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/admin/config/admin_code">
+              <div class="modal-body">
+                <div class="alert alert-info">
+                  <strong>관리자 코드:</strong> 클라이언트 프로그램에서 이 코드로 접속하면 관리 모드가 시작됩니다.
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">현재 관리자 코드</label>
+                  <input type="text" name="admin_code" class="form-control" value="{{ admin_code }}" placeholder="관리자 코드" required>
+                  <small class="form-text text-muted">클라이언트에서 이 코드를 입력하면 관리 모드로 진입합니다.</small>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="submit" class="btn btn-warning">저장</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 관리자 계정 설정 모달 -->
+      <div class="modal fade" id="adminAccountModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">관리자 계정 설정</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/admin/config/admin_account">
+              <div class="modal-body">
+                <div class="alert alert-warning">
+                  <strong>주의:</strong> 관리자 계정 정보를 변경하면 다음 로그인부터 새 정보로 로그인해야 합니다.
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">관리자 사용자명</label>
+                  <input type="text" name="admin_user" class="form-control" value="{{ admin_user }}" placeholder="관리자 사용자명" required>
+                  <small class="form-text text-muted">웹 패널 로그인에 사용되는 사용자명입니다.</small>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">새 비밀번호 (변경 시에만 입력)</label>
+                  <input type="password" name="admin_pass" class="form-control" placeholder="비밀번호를 변경하려면 입력하세요">
+                  <small class="form-text text-muted">비밀번호를 변경하지 않으려면 비워두세요. 새 비밀번호를 입력하면 변경됩니다.</small>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="submit" class="btn btn-warning">저장</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 데이터 정리 모달 -->
+      <div class="modal fade" id="clearDataModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title">⚠️ 모든 기록 데이터 정리</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/admin/data/clear">
+              <div class="modal-body">
+                <div class="alert alert-danger">
+                  <strong>⚠️ 경고:</strong> 이 작업은 되돌릴 수 없습니다!
+                </div>
+                <div class="alert alert-warning">
+                  <strong>정리되는 데이터:</strong>
+                  <ul class="mb-0">
+                    <li>모든 사용 로그 (Log)</li>
+                    <li>모든 사용 시간 기록 (Usage)</li>
+                    <li>모든 세션 기록 (SessionRecord)</li>
+                  </ul>
+                  <strong class="text-success">유지되는 데이터:</strong>
+                  <ul class="mb-0">
+                    <li>모든 사용자 계정 (User)</li>
+                    <li>관리자 설정 (AdminConfig)</li>
+                  </ul>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">관리자 비밀번호 확인</label>
+                  <input type="password" name="password" class="form-control" placeholder="비밀번호를 입력하세요" required autofocus>
+                  <small class="form-text text-muted">데이터 정리를 위해 관리자 비밀번호를 입력해주세요.</small>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="submit" class="btn btn-danger">정리 실행</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <table class="table table-striped">
+        <thead>
+          <tr><th>번호</th><th>이름</th><th>학번</th><th>이메일</th><th>비밀번호</th><th>승인</th><th>등록일</th><th>작업</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.name }}</td>
+            <td>{{ u.student_id }}</td>
+            <td>{{ u.email or '-' }}</td>
+            <td>
+              {% if u.password_hash %}
+                <span class="badge bg-success">설정됨</span>
+              {% else %}
+                <span class="badge bg-warning">미설정</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.approved %}
+                <span class="badge bg-success">승인됨</span>
+              {% else %}
+                <span class="badge bg-warning">대기중</span>
+              {% endif %}
+            </td>
+            <td>{{ format_kst(u.created_at) }}</td>
+            <td>
+              {% if not u.approved %}
+              <form method="post" action="/admin/users/approve" style="display: inline;">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <button type="submit" class="btn btn-sm btn-success">승인</button>
+              </form>
+              {% endif %}
+              <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ u.id }}">수정</button>
+              <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ u.id }}">삭제</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- 수정 모달 -->
+      {% for u in users %}
+      <div class="modal fade" id="editModal{{ u.id }}" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">사용자 수정</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/admin/users/edit">
+              <div class="modal-body">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <div class="mb-3">
+                  <label class="form-label">이름</label>
+                  <input type="text" name="name" class="form-control" value="{{ u.name }}" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">학번</label>
+                  <input type="text" name="student_id" class="form-control" value="{{ u.student_id }}" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">이메일</label>
+                  <input type="email" name="email" class="form-control" value="{{ u.email or '' }}">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">비밀번호 (변경 시에만 입력)</label>
+                  <input type="password" name="password" class="form-control" placeholder="비밀번호를 변경하려면 입력하세요">
+                  <small class="form-text text-muted">비밀번호를 변경하지 않으려면 비워두세요. 새 비밀번호를 입력하면 변경됩니다.</small>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="submit" class="btn btn-primary">저장</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 삭제 모달 -->
+      <div class="modal fade" id="deleteModal{{ u.id }}" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">사용자 삭제</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/admin/users/delete">
+              <div class="modal-body">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <p>정말로 <strong>{{ u.name }}</strong> ({{ u.student_id }}) 사용자를 삭제하시겠습니까?</p>
+                <p class="text-danger">이 작업은 되돌릴 수 없습니다.</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="submit" class="btn btn-danger">삭제</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <hr>
+      <h5>신규 사용자 등록</h5>
+      <form method="post" action="/admin/users/new">
+        <div class="row g-2 mb-2">
+          <div class="col-4">
+            <input name="name" class="form-control" placeholder="이름" required>
+          </div>
+          <div class="col-3">
+            <input name="student_id" class="form-control" placeholder="학번" required>
+          </div>
+          <div class="col-3">
+            <input type="password" name="password" class="form-control" placeholder="비밀번호 (선택사항)">
+          </div>
+          <div class="col-2">
+            <button class="btn btn-primary w-100">등록</button>
+          </div>
+        </div>
+        <small class="text-muted">비밀번호를 입력하지 않으면 학번만으로 로그인할 수 있습니다. 보안을 위해 비밀번호 설정을 권장합니다.</small>
+      </form>
+    </div>
+  </body>
+</html>

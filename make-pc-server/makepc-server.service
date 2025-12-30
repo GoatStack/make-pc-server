@@ -1,0 +1,20 @@
+[Unit]
+Description=Make-PC Server
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/makepc-server
+Environment="PATH=/opt/makepc-server/venv/bin"
+Environment="MAKEPC_HOST=0.0.0.0"
+Environment="MAKEPC_PORT=8000"
+Environment="MAKEPC_RELOAD=false"
+ExecStart=/opt/makepc-server/venv/bin/python /opt/makepc-server/run.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+
+

@@ -1,0 +1,13 @@
+다음 SSH 공개 키를 GitHub에 추가하세요:
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGcHdgIw4ou2TMNsVyJQfPVoMm2xgDMzft6FInYRB7kH makepc-server
+
+추가 방법:
+1. https://github.com/settings/keys 접속
+2. "New SSH key" 클릭
+3. Title: "Make-PC Server" 입력
+4. Key: 위의 키 전체를 복사해서 붙여넣기
+5. "Add SSH key" 클릭
+
+추가 후 다시 푸시를 시도하세요.
+
